@@ -14,10 +14,10 @@ stages:
 
     steps:
     - task: UseDotNet@2
-      displayName: 'Install .NET 6 SDK'
+      displayName: 'Install .NET 10 SDK'
       inputs:
         packageType: 'sdk'
-        version: '6.0.x'
+        version: '10.0.x'
 
     - task: DotNetCoreCLI@2
       displayName: 'Restore test dependencies'
@@ -40,3 +40,44 @@ stages:
       inputs:
         summaryFileLocation: '$(Agent.TempDirectory)/*/coverage.cobertura.xml'
         failIfCoverageEmpty: true
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Publish application'
+      inputs:
+        command: 'publish'
+        publishWebProjects: false
+        projects: 'pipelines-dotnet-core.csproj'
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory) --no-restore'
+        zipAfterPublish: true
+
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publish application artifact'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifact: 'drop'
+
+
+- stage: Deploy
+  displayName: 'Deploy stage'
+  dependsOn: BuildAndTest
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+
+  jobs:
+  - job: Deploy
+    displayName: 'Deploy job'
+
+    steps:
+    - task: DownloadPipelineArtifact@2
+      displayName: 'Download application artifact'
+      inputs:
+        buildType: 'current'
+        artifactName: 'drop'
+        targetPath: '$(Pipeline.Workspace)/drop'
+
+    - task: AzureWebApp@1
+      displayName: 'Deploy to Azure App Service'
+      inputs:
+        azureSubscription: 'AzureAppServiceConnection2'
+        appType: 'webAppLinux'
+        appName: 'az-devops-suhasmv'
+        package: '$(Pipeline.Workspace)/drop/*.zip'

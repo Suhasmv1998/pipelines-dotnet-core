@@ -5,9 +5,24 @@
 For information on how to set up a pipeline for this repository, see [Create your first pipeline](https://docs.microsoft.com/azure/devops/pipelines/get-started-yaml?view=azure-devops).
 For more information on building .NET Core applications, see [.NET Core](https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core?view=azure-devops).
 
+## Running and publishing the app
+
+With the .NET 10 SDK installed, run `dotnet run` and open `/` at the URL
+printed in the console. The home page displays "Welcome to Suhas's app".
+
+For Azure App Service, select **Code**, **Linux**, and **.NET 10 (LTS)**.
+Publish a framework-dependent build that uses the App Service runtime:
+
+```powershell
+dotnet publish .\pipelines-dotnet-core.csproj -c Release --no-self-contained -p:UseAppHost=false
+```
+
+Deploy the contents of `bin/Release/net10.0/publish/` with the application
+DLL at the package root. No container is required.
+
 ## Running tests
 
-With the .NET 6 SDK installed, run:
+Run:
 
 ```powershell
 dotnet test .\tests\pipelines-dotnet-core.Tests\pipelines-dotnet-core.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"

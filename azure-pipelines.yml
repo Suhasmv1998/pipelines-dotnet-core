@@ -4,31 +4,39 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
-steps:
-- task: UseDotNet@2
-  displayName: 'Install .NET 6 SDK'
-  inputs:
-    packageType: 'sdk'
-    version: '6.0.x'
+stages:
+- stage: BuildAndTest
+  displayName: 'Build and Test Stage'
 
-- task: DotNetCoreCLI@2
-  displayName: 'Restore test dependencies'
-  inputs:
-    command: 'restore'
-    projects: 'tests/pipelines-dotnet-core.Tests/pipelines-dotnet-core.Tests.csproj'
+  jobs:
+  - job: UnitTests
+    displayName: 'Execute Unit Tests'
 
-- task: DotNetCoreCLI@2
-  displayName: 'Run unit tests and collect code coverage'
-  inputs:
-    command: 'test'
-    projects: 'tests/pipelines-dotnet-core.Tests/pipelines-dotnet-core.Tests.csproj'
-    arguments: '--configuration Release --no-restore --collect:"XPlat Code Coverage"'
-    publishTestResults: true
-    testRunTitle: 'HomeController unit tests'
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Install .NET 6 SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '6.0.x'
 
-- task: PublishCodeCoverageResults@2
-  displayName: 'Publish code coverage'
-  condition: succeededOrFailed()
-  inputs:
-    summaryFileLocation: '$(Agent.TempDirectory)/*/coverage.cobertura.xml'
-    failIfCoverageEmpty: true
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore test dependencies'
+      inputs:
+        command: 'restore'
+        projects: 'tests/pipelines-dotnet-core.Tests/pipelines-dotnet-core.Tests.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Run unit tests and collect code coverage'
+      inputs:
+        command: 'test'
+        projects: 'tests/pipelines-dotnet-core.Tests/pipelines-dotnet-core.Tests.csproj'
+        arguments: '--configuration Release --no-restore --collect:"XPlat Code Coverage"'
+        publishTestResults: true
+        testRunTitle: 'HomeController unit tests'
+
+    - task: PublishCodeCoverageResults@2
+      displayName: 'Publish code coverage'
+      condition: succeededOrFailed()
+      inputs:
+        summaryFileLocation: '$(Agent.TempDirectory)/*/coverage.cobertura.xml'
+        failIfCoverageEmpty: true

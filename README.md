@@ -5,6 +5,20 @@
 For information on how to set up a pipeline for this repository, see [Create your first pipeline](https://docs.microsoft.com/azure/devops/pipelines/get-started-yaml?view=azure-devops).
 For more information on building .NET Core applications, see [.NET Core](https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core?view=azure-devops).
 
+## Running tests
+
+With the .NET 6 SDK installed, run:
+
+```powershell
+dotnet test .\tests\pipelines-dotnet-core.Tests\pipelines-dotnet-core.Tests.csproj --configuration Release --collect:"XPlat Code Coverage"
+```
+
+The xUnit tests cover the Home controller's views and error request-ID handling.
+Coverlet writes `coverage.cobertura.xml` under the test project's `TestResults`
+directory. Azure Pipelines publishes the test results and coverage report in the
+run's **Tests** and **Code Coverage** tabs. Failed tests or a missing coverage
+report fail the pipeline.
+
 # Contributing
 
 This project welcomes contributions and suggestions.  Most contributions require you to agree to a

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1140" viewBox="0 0 1280 1140" role="img" aria-labelledby="title description">
+  <title id="title">Azure Pipelines: from GitHub change to Azure App Service</title>
+  <desc id="description">PR validation, master pushes, and manual runs start separate pipeline runs. The BuildAndTest stage runs the UnitTests job with six ordered tasks on a fresh Ubuntu agent. The Deploy stage runs only after a successful build on master, downloads the current run's drop ZIP on a second agent, and authenticates through AzureAppServiceConnection2 to deploy to az-devops-suhasmv. Pipeline artifacts transfer files between agents. Azure DevOps environments and approval controls are optional and not configured.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#334155"/>
+    </marker>
+    <marker id="data-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#0f766e"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #0f172a; font-size: 20px; }
+      .title { font-size: 30px; font-weight: 700; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .label { font-weight: 600; }
+      .small { font-size: 18px; }
+      .mono { font-family: Consolas, monospace; font-size: 17px; }
+      .muted { fill: #475569; }
+      .flow { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+      .data { fill: none; stroke: #0f766e; stroke-width: 2.5; stroke-dasharray: 3 6; marker-end: url(#data-arrow); }
+      .step { fill: #ffffff; stroke: #bfdbfe; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1280" height="1140" rx="18" fill="#f8fafc"/>
+  <text x="32" y="46" class="title">Azure Pipelines: the whole repo workflow</text>
+  <text x="32" y="78" class="muted">GitHub = source | Azure Pipelines = automation | Azure App Service = running app</text>
+
+  <rect x="32" y="108" width="400" height="132" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2"/>
+  <text x="50" y="140" class="heading">Create / update a GitHub PR</text>
+  <text x="50" y="171" class="small">pr omitted: all target branches by default*</text>
+  <text x="50" y="198" class="mono">refs/pull/123/merge</text>
+  <text x="50" y="225" class="small">Validation only; merge starts a NEW run.</text>
+
+  <rect x="448" y="108" width="400" height="132" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="466" y="140" class="heading">Merge / push to master</text>
+  <text x="466" y="171" class="small">trigger: [master]</text>
+  <text x="466" y="198" class="mono">refs/heads/master</text>
+  <text x="466" y="225" class="small">Build, then deploy if successful.</text>
+
+  <rect x="864" y="108" width="384" height="132" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="882" y="140" class="heading">Manual run</text>
+  <text x="882" y="171" class="small">Choose a branch in Azure Pipelines.</text>
+  <text x="882" y="198" class="small">Other branches build but do not deploy.</text>
+  <text x="882" y="225" class="small">Each event = a separate pipeline run.</text>
+
+  <path d="M232 240 V264 H640 V282" class="flow"/>
+  <path d="M648 240 V264" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <path d="M1056 240 V264 H640" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <rect x="32" y="284" width="1216" height="44" rx="8" fill="#e2e8f0"/>
+  <text x="640" y="313" text-anchor="middle" class="label">azure-pipelines.yml | run contains stages; stages contain jobs; jobs contain ordered steps</text>
+
+  <rect x="32" y="348" width="544" height="446" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="52" y="382" class="heading">Stage: BuildAndTest (CI)</text>
+  <rect x="48" y="398" width="512" height="353" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="64" y="426" class="label">Job: UnitTests | fresh Ubuntu agent 1</text>
+
+  <rect x="64" y="442" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="469">1. UseDotNet@2: install .NET 10 SDK</text>
+  <path d="M304 484 V491" class="flow"/>
+  <rect x="64" y="492" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="519">2. DotNetCoreCLI@2: restore dependencies</text>
+  <path d="M304 534 V541" class="flow"/>
+  <rect x="64" y="542" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="569">3. DotNetCoreCLI@2: test + collect coverage</text>
+  <path d="M304 584 V591" class="flow"/>
+  <rect x="64" y="592" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="619">4. PublishCodeCoverageResults@2</text>
+  <path d="M304 634 V641" class="flow"/>
+  <rect x="64" y="642" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="669">5. DotNetCoreCLI@2: publish app as ZIP</text>
+  <path d="M304 684 V691" class="flow"/>
+  <rect x="64" y="692" width="480" height="42" rx="6" class="step"/>
+  <text x="78" y="719">6. PublishPipelineArtifact@1: upload drop</text>
+  <text x="52" y="778" class="small">Tests + Code Coverage tabs; no coverage % threshold.</text>
+
+  <text x="640" y="469" text-anchor="middle" class="small">success</text>
+  <text x="640" y="493" text-anchor="middle" class="small">+ master?</text>
+  <path d="M576 565 H592" class="flow"/>
+  <path d="M640 517 L688 565 L640 613 L592 565 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="640" y="572" text-anchor="middle" class="small label">pass?</text>
+  <text x="696" y="548" text-anchor="middle" class="small">yes</text>
+  <path d="M688 565 H720" class="flow"/>
+  <path d="M640 613 V692" class="flow"/>
+  <text x="653" y="654" class="small">no</text>
+  <rect x="594" y="696" width="92" height="42" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="640" y="723" text-anchor="middle" class="small">Skip CD</text>
+
+  <rect x="720" y="348" width="528" height="446" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="740" y="382" class="heading">Stage: Deploy (CD)</text>
+  <text x="740" y="414" class="small">dependsOn: BuildAndTest</text>
+  <text x="740" y="441" class="small">condition: succeeded() AND branch is master</text>
+  <rect x="736" y="462" width="496" height="164" rx="10" fill="#dcfce7" stroke="#86efac"/>
+  <text x="752" y="491" class="label">Job: Deploy | fresh Ubuntu agent 2</text>
+  <rect x="752" y="506" width="464" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+  <text x="766" y="534">1. DownloadPipelineArtifact@2: get drop</text>
+  <path d="M984 550 V563" class="flow"/>
+  <rect x="752" y="564" width="464" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+  <text x="766" y="592">2. AzureWebApp@1: deploy ZIP</text>
+  <path d="M984 626 V648" class="flow"/>
+  <rect x="752" y="650" width="464" height="110" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="984" y="680" text-anchor="middle" class="heading">Azure App Service</text>
+  <text x="984" y="708" text-anchor="middle">az-devops-suhasmv</text>
+  <text x="984" y="737" text-anchor="middle" class="small">webAppLinux | .NET 10 runtime</text>
+  <text x="740" y="782" class="small">No rebuild. Live-site smoke test is currently manual.</text>
+
+  <path d="M304 794 V828" class="data"/>
+  <path d="M984 828 V796" class="data"/>
+  <rect x="32" y="832" width="1216" height="80" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="640" y="862" text-anchor="middle" class="label">Upload ZIP -> pipeline artifact "drop" stored with the run -> download that same ZIP</text>
+  <text x="640" y="893" text-anchor="middle" class="small">Agents do NOT share disks. dependsOn orders work; artifact upload/download transfers files.</text>
+
+  <rect x="32" y="932" width="394" height="162" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="48" y="961" class="heading">Variables: $(Name)</text>
+  <text x="48" y="990" class="mono">$(Build.ArtifactStagingDirectory)</text>
+  <text x="48" y="1014" class="small">Local output before upload</text>
+  <text x="48" y="1043" class="mono">$(Pipeline.Workspace)/drop</text>
+  <text x="48" y="1072" class="small">Local download folder on agent 2</text>
+
+  <rect x="442" y="932" width="394" height="162" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="458" y="961" class="heading">Azure authentication</text>
+  <text x="458" y="990" class="mono">AzureAppServiceConnection2</text>
+  <text x="458" y="1017" class="small">azureSubscription = connection name</text>
+  <text x="458" y="1044" class="small">ARM identity + Azure permissions</text>
+  <text x="458" y="1072" class="small">Not an environment; no secrets in Git.</text>
+
+  <rect x="852" y="932" width="396" height="162" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="868" y="961" class="heading">Optional: Dev -> Test -> Prod</text>
+  <text x="868" y="990" class="small">deployment job + environment binding</text>
+  <text x="868" y="1017" class="small">Approvals/checks; promote the same ZIP.</text>
+  <text x="868" y="1044" class="small">Retained ZIP enables explicit rollback.</text>
+  <text x="868" y="1072" class="small label">Not configured in this YAML.</text>
+
+  <text x="32" y="1123" class="small muted">* Pipeline settings can override PR triggers. Require the CI status check in GitHub to enforce validation before merge.</text>
+</svg>
